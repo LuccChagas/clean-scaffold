@@ -7,6 +7,7 @@ import (
 	"github.com/LuccChagas/clean-scaffold/internal/app/repository"
 	"github.com/LuccChagas/clean-scaffold/internal/app/router"
 	"github.com/LuccChagas/clean-scaffold/internal/app/service"
+	"go.uber.org/zap"
 )
 
 type RepositoryInstance struct {
@@ -45,18 +46,21 @@ func newHandlerInstance(serviceInstance *ServiceInstance) *HandlerInstance {
 
 type App struct {
 	Server *router.Router
+	Logger *zap.Logger
 }
 
-func NewApp(db *sql.DB) *App {
+func NewApp(db *sql.DB, logger *zap.Logger) *App {
 
 	repoInstance := newRepositoryInstance(db)
 	serviceInstance := newServiceInstance(repoInstance)
 	handlerInstance := newHandlerInstance(serviceInstance)
 
 	server := router.NewRouter(
-		handlerInstance.UserHandler)
+		handlerInstance.UserHandler,
+		logger)
 
 	return &App{
 		Server: server,
+		Logger: logger,
 	}
 }
